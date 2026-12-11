@@ -311,9 +311,9 @@ namespace NewEditor.Forms
                 if (pokemonTypeDropdown1.SelectedIndex >= 0) p.type1 = (byte)pokemonTypeDropdown1.SelectedIndex;
                 if (pokemonTypeDropdown2.SelectedIndex >= 0) p.type2 = (byte)pokemonTypeDropdown2.SelectedIndex;
 
-                if (pokeAbilityDropdown1.SelectedIndex >= 0) p.ability1 = (byte)pokeAbilityDropdown1.SelectedIndex;
-                if (pokeAbilityDropdown2.SelectedIndex >= 0) p.ability2 = (byte)pokeAbilityDropdown2.SelectedIndex;
-                if (pokeAbilityDropdown3.SelectedIndex >= 0) p.ability3 = (byte)pokeAbilityDropdown3.SelectedIndex;
+                if (pokeAbilityDropdown1.SelectedIndex >= 0) p.ability1 = (ushort)pokeAbilityDropdown1.SelectedIndex;
+                if (pokeAbilityDropdown2.SelectedIndex >= 0) p.ability2 = (ushort)pokeAbilityDropdown2.SelectedIndex;
+                if (pokeAbilityDropdown3.SelectedIndex >= 0) p.ability3 = (ushort)pokeAbilityDropdown3.SelectedIndex;
 
                 if (pkLevelRateDropdown.SelectedIndex >= 0) p.levelRate = (byte)((TextValue)pkLevelRateDropdown.SelectedItem).hexID;
                 if (pkGenderRatioDropdown.SelectedIndex >= 0) p.genderRatio = (byte)((TextValue)pkGenderRatioDropdown.SelectedItem).hexID;

@@ -171,9 +171,11 @@ namespace NewEditor.Data.NARCTypes
         public byte eggGroup1;
         public byte eggGroup2;
 
-        public byte ability1;
-        public byte ability2;
-        public byte ability3;
+        //Ability IDs can exceed 255 in Boundless Black 2, so they are stored wider than a byte
+        public ushort ability1;
+        public ushort ability2;
+        public ushort ability3;
+        public bool extendedAbilities;
 
         public byte numberOfForms;
         public short formsStart;
@@ -191,9 +193,21 @@ namespace NewEditor.Data.NARCTypes
         {
             this.bytes = bytes;
 
-            if (MainEditor.RomType == RomType.BW2) ReadDataBW2();
+            if (MainEditor.RomType == RomType.BW2) { ReadDataBW2(); ReadExtendedAbilitiesBW2(); }
             else if (MainEditor.RomType == RomType.BW1) ReadDataBW1();
             else ReadDataHGSS();
+        }
+
+        //Boundless Black 2 tags its personal entries with 'B','2',1 at bytes 57-59 and keeps the high byte of each ability at 53-55
+        internal void ReadExtendedAbilitiesBW2()
+        {
+            if (bytes.Length >= 60 && bytes[57] == (byte)'B' && bytes[58] == (byte)'2' && bytes[59] == 1)
+            {
+                extendedAbilities = true;
+                ability1 = (ushort)(bytes[24] | (bytes[53] << 8));
+                ability2 = (ushort)(bytes[25] | (bytes[54] << 8));
+                ability3 = (ushort)(bytes[26] | (bytes[55] << 8));
+            }
         }
 
         internal void ReadDataBW2()
@@ -406,9 +420,9 @@ namespace NewEditor.Data.NARCTypes
                 bytes[22] = eggGroup1;
                 bytes[23] = eggGroup2;
 
-                bytes[24] = ability1;
-                bytes[25] = ability2;
-                bytes[26] = ability3;
+                bytes[24] = (byte)ability1;
+                bytes[25] = (byte)ability2;
+                bytes[26] = (byte)ability3;
 
                 bytes[27] = unknownAt27;
 
@@ -467,6 +481,18 @@ namespace NewEditor.Data.NARCTypes
                     if (nacreneTutors[i]) bytes[pos] += (byte)(1 << bit);
                 }
 
+
+                //Boundless Black 2 stores abilities as 9-bit values: the high bytes live at 53-55 and a 'B','2',1 tag at 57-59.
+                //The tutor reset above clears the tag, so write it back together with the high bytes.
+                if (extendedAbilities)
+                {
+                    bytes[53] = (byte)(ability1 >> 8);
+                    bytes[54] = (byte)(ability2 >> 8);
+                    bytes[55] = (byte)(ability3 >> 8);
+                    bytes[57] = (byte)'B';
+                    bytes[58] = (byte)'2';
+                    bytes[59] = 1;
+                }
                 if (levelUpMoves != null) levelUpMoves.ApplyData();
                 if (evolutions != null) evolutions.ApplyData();
             }
@@ -500,9 +526,9 @@ namespace NewEditor.Data.NARCTypes
                 bytes[22] = eggGroup1;
                 bytes[23] = eggGroup2;
 
-                bytes[24] = ability1;
-                bytes[25] = ability2;
-                bytes[26] = ability3;
+                bytes[24] = (byte)ability1;
+                bytes[25] = (byte)ability2;
+                bytes[26] = (byte)ability3;
 
                 bytes[27] = unknownAt27;
 
